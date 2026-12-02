@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <mutex>
+#include <optional>
 
 #include "iremote_object.h"
 #include "nocopyable.h"
@@ -37,9 +38,9 @@ public:
     void UnRegisterInputer() override;
     int32_t RegisterAuthFailureCountListener(const std::shared_ptr<AuthFailureCountListener> &listener) override;
     int32_t UnregisterAuthFailureCountListener(const std::shared_ptr<AuthFailureCountListener> &listener) override;
-    int32_t SetPinHistoryCheckRange(int32_t userId, int32_t historyRange) override;
-    int32_t GetPinHistoryCheckRange(int32_t userId, int32_t &historyRange) override;
-    void ClearPinHistoryCheckRange(int32_t userId) override;
+    int32_t SetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t historyRange) override;
+    int32_t GetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t &historyRange) override;
+    void ClearPinHistoryCheckRange(std::optional<int32_t> userId) override;
 
 private:
     PinAuthRegisterImpl() = default;

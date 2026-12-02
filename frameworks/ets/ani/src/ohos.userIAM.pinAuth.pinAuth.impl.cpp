@@ -24,57 +24,75 @@
 using namespace taihe;
 namespace pinAuth = ohos::userIAM::pinAuth::pinAuth;
 
-void SetPinValidityPeriod(int32_t userId, int64_t validityPeriod)
+void SetPinValidityPeriod(int64_t validityPeriod, ::taihe::optional_view<int32_t> userId)
 {
     return;
 }
 
-optional<int64_t> GetPinValidityPeriod(int32_t userId)
+optional<int64_t> GetPinValidityPeriod(::taihe::optional_view<int32_t> userId)
 {
     return {};
 }
 
-void SetPinDeletionDisabledState(int32_t userId, bool isDisabled)
+void ClearPinValidityPeriod(::taihe::optional_view<int32_t> userId)
 {
     return;
 }
 
-optional<bool> GetPinDeletionDisabledState(int32_t userId)
-{
-    return {};
-}
-
-void SetPinComplexityPolicy(int32_t userId, const pinAuth::PinComplexityPolicy &policy)
+void SetPinDeletionDisabledState(bool isDisabled, ::taihe::optional_view<int32_t> userId)
 {
     return;
 }
 
-optional<pinAuth::PinComplexityPolicy> GetPinComplexityPolicy(int32_t userId)
+optional<bool> GetPinDeletionDisabledState(::taihe::optional_view<int32_t> userId)
 {
     return {};
 }
 
-void SetPinHistoryCheckRange(int32_t userId, int32_t historyRange)
+void ClearPinDeletionDisabledState(::taihe::optional_view<int32_t> userId)
 {
     return;
 }
 
-optional<int32_t> GetPinHistoryCheckRange(int32_t userId)
+void SetPinComplexityPolicy(const pinAuth::PinComplexityPolicy &policy, ::taihe::optional_view<int32_t> userId)
+{
+    return;
+}
+
+optional<pinAuth::PinComplexityPolicy> GetPinComplexityPolicy(::taihe::optional_view<int32_t> userId)
 {
     return {};
 }
 
-void ClearPinHistoryCheckRange(int32_t userId)
+void ClearPinComplexityPolicy(::taihe::optional_view<int32_t> userId)
+{
+    return;
+}
+
+void SetPinHistoryCheckRange(int32_t historyRange, ::taihe::optional_view<int32_t> userId)
+{
+    return;
+}
+
+optional<int32_t> GetPinHistoryCheckRange(::taihe::optional_view<int32_t> userId)
+{
+    return {};
+}
+
+void ClearPinHistoryCheckRange(::taihe::optional_view<int32_t> userId)
 {
     return;
 }
 
 TH_EXPORT_CPP_API_setPinValidityPeriod(SetPinValidityPeriod);
 TH_EXPORT_CPP_API_getPinValidityPeriod(GetPinValidityPeriod);
+TH_EXPORT_CPP_API_clearPinValidityPeriod(ClearPinValidityPeriod);
 TH_EXPORT_CPP_API_setPinDeletionDisabledState(SetPinDeletionDisabledState);
 TH_EXPORT_CPP_API_getPinDeletionDisabledState(GetPinDeletionDisabledState);
+TH_EXPORT_CPP_API_clearPinDeletionDisabledState(ClearPinDeletionDisabledState);
 TH_EXPORT_CPP_API_setPinComplexityPolicy(SetPinComplexityPolicy);
 TH_EXPORT_CPP_API_getPinComplexityPolicy(GetPinComplexityPolicy);
+TH_EXPORT_CPP_API_clearPinComplexityPolicy(ClearPinComplexityPolicy);
 TH_EXPORT_CPP_API_setPinHistoryCheckRange(SetPinHistoryCheckRange);
 TH_EXPORT_CPP_API_getPinHistoryCheckRange(GetPinHistoryCheckRange);
 TH_EXPORT_CPP_API_clearPinHistoryCheckRange(ClearPinHistoryCheckRange);

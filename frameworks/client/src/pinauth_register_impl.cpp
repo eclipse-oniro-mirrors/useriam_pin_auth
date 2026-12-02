@@ -73,7 +73,7 @@ int32_t PinAuthRegisterImpl::UnregisterAuthFailureCountListener(
     return SUCCESS;
 }
 
-int32_t PinAuthRegisterImpl::SetPinHistoryCheckRange(int32_t userId, int32_t historyRange)
+int32_t PinAuthRegisterImpl::SetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t historyRange)
 {
     IAM_LOGI("start");
     (void)userId;
@@ -81,7 +81,7 @@ int32_t PinAuthRegisterImpl::SetPinHistoryCheckRange(int32_t userId, int32_t his
     return PinAuthResult::OHOS_CAPABILITY_NOT_SUPPORTED;
 }
 
-int32_t PinAuthRegisterImpl::GetPinHistoryCheckRange(int32_t userId, int32_t &historyRange)
+int32_t PinAuthRegisterImpl::GetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t &historyRange)
 {
     IAM_LOGI("start");
     (void)userId;
@@ -89,7 +89,7 @@ int32_t PinAuthRegisterImpl::GetPinHistoryCheckRange(int32_t userId, int32_t &hi
     return PinAuthResult::OHOS_CAPABILITY_NOT_SUPPORTED;
 }
 
-void PinAuthRegisterImpl::ClearPinHistoryCheckRange(int32_t userId)
+void PinAuthRegisterImpl::ClearPinHistoryCheckRange(std::optional<int32_t> userId)
 {
     IAM_LOGI("start");
     (void)userId;

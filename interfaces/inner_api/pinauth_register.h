@@ -24,6 +24,8 @@
 #ifndef PINAUTH_REGISTER_H
 #define PINAUTH_REGISTER_H
 
+#include <optional>
+
 #include "i_inputer.h"
 #include "pinauth_callback.h"
 #include "pinauth_defines.h"
@@ -82,31 +84,37 @@ public:
     /**
      * @brief Set the range of historical pins to check when pin is changed.
      *
-     * @param userId User id. If the value is 0, the policy takes effect for all users; otherwise, the policy takes
-     *        effect for the specified user.
+     * @param userId User id. If the value is std::nullopt, the policy is a global configuration;
+     *        otherwise, it is a user-specific configuration for the specified user, and the value must be
+     *        greater than 0 (0 is not allowed). The user-specific configuration takes precedence over the
+     *        global one.
      * @param historyRange The number of recent historical pins to check.
      *        The value ranges from 1 to 5.
      * @return pinAuthResult.
      */
-    virtual int32_t SetPinHistoryCheckRange(int32_t userId, int32_t historyRange) = 0;
+    virtual int32_t SetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t historyRange) = 0;
 
     /*
      * @brief Get the range of historical pins to check when pin is changed.
      *
-     * @param userId User id.
+     * @param userId User id. If the value is std::nullopt, the global configuration is returned;
+     *        otherwise, the user-specific configuration of the specified user is returned, and the value
+     *        must be greater than 0 (0 is not allowed).
      * @param historyRange Output for the number of historical pins to check.
      * @return pinAuthResult.
      */
-    virtual int32_t GetPinHistoryCheckRange(int32_t userId, int32_t &historyRange) = 0;
+    virtual int32_t GetPinHistoryCheckRange(std::optional<int32_t> userId, int32_t &historyRange) = 0;
 
     /*
      * @brief Clears the history pin check range policy. After the policy is cleared,
      *        the user can reuse any historical pin when changing the PIN.
      *
-     * @param userId User id. If the value is 0, the policy takes effect for all users; otherwise, the policy takes
-     *        effect for the specified user.
+     * @param userId User id. If the value is std::nullopt, the global configuration is cleared;
+     *        otherwise, the user-specific configuration of the specified user is cleared, and the value
+     *        must be greater than 0 (0 is not allowed). After the user-specific configuration is cleared,
+     *        the global configuration (if any) applies.
      */
-    virtual void ClearPinHistoryCheckRange(int32_t userId) = 0;
+    virtual void ClearPinHistoryCheckRange(std::optional<int32_t> userId) = 0;
 };
 } // namespace PinAuth
 } // namespace UserIam
