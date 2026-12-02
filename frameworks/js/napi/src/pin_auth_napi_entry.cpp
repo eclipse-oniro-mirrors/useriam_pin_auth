@@ -39,6 +39,11 @@ static napi_value GetPinValidityPeriod(napi_env env, napi_callback_info info)
     return nullptr;
 }
 
+static napi_value ClearPinValidityPeriod(napi_env env, napi_callback_info info)
+{
+    return nullptr;
+}
+
 static napi_value SetPinDeletionDisabledState(napi_env env, napi_callback_info info)
 {
     return nullptr;
@@ -49,12 +54,22 @@ static napi_value GetPinDeletionDisabledState(napi_env env, napi_callback_info i
     return nullptr;
 }
 
+static napi_value ClearPinDeletionDisabledState(napi_env env, napi_callback_info info)
+{
+    return nullptr;
+}
+
 static napi_value SetPinComplexityPolicy(napi_env env, napi_callback_info info)
 {
     return nullptr;
 }
 
 static napi_value GetPinComplexityPolicy(napi_env env, napi_callback_info info)
+{
+    return nullptr;
+}
+
+static napi_value ClearPinComplexityPolicy(napi_env env, napi_callback_info info)
 {
     return nullptr;
 }
@@ -90,10 +105,13 @@ static napi_value PinAuthNapiInit(napi_env env, napi_value exports)
     napi_property_descriptor exportFuncs[] = {
         DECLARE_NAPI_FUNCTION("setPinValidityPeriod", SetPinValidityPeriod),
         DECLARE_NAPI_FUNCTION("getPinValidityPeriod", GetPinValidityPeriod),
+        DECLARE_NAPI_FUNCTION("clearPinValidityPeriod", ClearPinValidityPeriod),
         DECLARE_NAPI_FUNCTION("setPinDeletionDisabledState", SetPinDeletionDisabledState),
         DECLARE_NAPI_FUNCTION("getPinDeletionDisabledState", GetPinDeletionDisabledState),
+        DECLARE_NAPI_FUNCTION("clearPinDeletionDisabledState", ClearPinDeletionDisabledState),
         DECLARE_NAPI_FUNCTION("setPinComplexityPolicy", SetPinComplexityPolicy),
         DECLARE_NAPI_FUNCTION("getPinComplexityPolicy", GetPinComplexityPolicy),
+        DECLARE_NAPI_FUNCTION("clearPinComplexityPolicy", ClearPinComplexityPolicy),
         DECLARE_NAPI_FUNCTION("setPinHistoryCheckRange", SetPinHistoryCheckRange),
         DECLARE_NAPI_FUNCTION("getPinHistoryCheckRange", GetPinHistoryCheckRange),
         DECLARE_NAPI_FUNCTION("clearPinHistoryCheckRange", ClearPinHistoryCheckRange),

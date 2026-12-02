@@ -24,20 +24,26 @@ struct PinComplexityPolicy {
      policyDescription: String;
 }
 
-function setPinValidityPeriod(userId: i32, validityPeriod: i64): void;
+function setPinValidityPeriod(validityPeriod: i64, @optional userId: Optional<i32>): void;
 
-function getPinValidityPeriod(userId: i32): Optional<i64>;
+function getPinValidityPeriod(@optional userId: Optional<i32>): Optional<i64>;
 
-function setPinDeletionDisabledState(userId: i32, isDisabled: bool): void;
+function clearPinValidityPeriod(@optional userId: Optional<i32>): void;
 
-function getPinDeletionDisabledState(userId: i32): Optional<bool>;
+function setPinDeletionDisabledState(isDisabled: bool, @optional userId: Optional<i32>): void;
 
-function setPinComplexityPolicy(userId: i32, policy: PinComplexityPolicy): void;
+function getPinDeletionDisabledState(@optional userId: Optional<i32>): Optional<bool>;
 
-function getPinComplexityPolicy(userId: i32): Optional<PinComplexityPolicy>;
+function clearPinDeletionDisabledState(@optional userId: Optional<i32>): void;
 
-function setPinHistoryCheckRange(userId: i32, historyRange: i32): void;
+function setPinComplexityPolicy(policy: PinComplexityPolicy, @optional userId: Optional<i32>): void;
 
-function getPinHistoryCheckRange(userId: i32): Optional<i32>;
+function getPinComplexityPolicy(@optional userId: Optional<i32>): Optional<PinComplexityPolicy>;
 
-function clearPinHistoryCheckRange(userId: i32): void;
+function clearPinComplexityPolicy(@optional userId: Optional<i32>): void;
+
+function setPinHistoryCheckRange(historyRange: i32, @optional userId: Optional<i32>): void;
+
+function getPinHistoryCheckRange(@optional userId: Optional<i32>): Optional<i32>;
+
+function clearPinHistoryCheckRange(@optional userId: Optional<i32>): void;
