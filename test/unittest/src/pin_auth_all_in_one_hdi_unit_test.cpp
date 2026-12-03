@@ -258,11 +258,11 @@ HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_OnSetData_001, TestSize.
         ASSERT_TRUE(executorProxy != nullptr);
         EXPECT_CALL(*executorProxy, SetData(_, _, _, _, _))
             .Times(Exactly(1))
-            .WillOnce([&pair](uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t>& data,
+            .WillOnce([&pair](uint64_t scheduleId, uint64_t authSubType, const std::vector<PinData> &pinDatas,
                 uint32_t pinLength, int32_t resultCode)
                     { return pair.first; });
         PinAuthAllInOneHdi allInOneHdi(executorProxy);
-        auto ret = allInOneHdi.OnSetData(0, 0, std::vector<uint8_t>(), 0, 0);
+        auto ret = allInOneHdi.OnSetData(0, 0, std::vector<std::vector<uint8_t>>(), 0, 0);
         EXPECT_TRUE(ret == pair.second);
     }
 }
@@ -270,7 +270,7 @@ HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_OnSetData_001, TestSize.
 HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_OnSetData_002, TestSize.Level0)
 {
     PinAuthAllInOneHdi allInOneHdi(nullptr);
-    auto ret = allInOneHdi.OnSetData(0, 0, std::vector<uint8_t>(), 0, 0);
+    auto ret = allInOneHdi.OnSetData(0, 0, std::vector<std::vector<uint8_t>>(), 0, 0);
     EXPECT_TRUE(ret == IamResultCode::GENERAL_ERROR);
 }
 
@@ -373,13 +373,14 @@ HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_Delete_001, TestSize.Lev
     for (const auto &pair : RESULT_CODE_MAP) {
         auto executorProxy = new (std::nothrow) MockIAllInOneExecutor();
         ASSERT_TRUE(executorProxy != nullptr);
-        EXPECT_CALL(*executorProxy, Delete(_))
+        EXPECT_CALL(*executorProxy, Delete(_, _))
             .Times(Exactly(1))
-            .WillOnce([&pair](uint64_t templateId) { return pair.first; });
+            .WillOnce([&pair](uint64_t templateId, const std::vector<uint8_t> &extraInfo) { return pair.first; });
         auto allInOneHdi = MakeShared<PinAuthAllInOneHdi>(executorProxy);
         ASSERT_TRUE(allInOneHdi != nullptr);
         const std::vector<uint64_t> templateIdList = {1, 2};
-        auto ret = allInOneHdi->Delete(templateIdList);
+        const std::vector<uint8_t> extraInfo = {};
+        auto ret = allInOneHdi->Delete(templateIdList, extraInfo);
         EXPECT_TRUE(ret == pair.second);
     }
 }
@@ -387,7 +388,8 @@ HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_Delete_001, TestSize.Lev
 HWTEST_F(PinAuthAllInOneHdiUnitTest, PinAuthExecutorHdi_Delete_002, TestSize.Level0)
 {
     PinAuthAllInOneHdi allInOneHdi(nullptr);
-    auto ret = allInOneHdi.Delete(std::vector<uint64_t>());
+    const std::vector<uint8_t> extraInfo = {};
+    auto ret = allInOneHdi.Delete(std::vector<uint64_t>(), extraInfo);
     EXPECT_TRUE(ret == IamResultCode::GENERAL_ERROR);
 }
 

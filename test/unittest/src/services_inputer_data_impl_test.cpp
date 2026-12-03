@@ -47,7 +47,7 @@ void ServicesInputerDataImplTest::TearDown()
 
 HWTEST_F(ServicesInputerDataImplTest, ServicesInputerDataImplEnrollTest001, TestSize.Level0)
 {
-    std::vector<uint8_t> data = {1, 2, 3, 4, 5};
+    std::vector<std::vector<uint8_t>> data = {{1, 2, 3, 4, 5}};
     std::shared_ptr<PinAuthAllInOneHdi> allInOnePtr = std::make_shared<PinAuthAllInOneHdi>(nullptr);
     IInputerDataImpl inputerDataImpl(1, allInOnePtr);
     int32_t authSubType = 10000;
@@ -58,7 +58,7 @@ HWTEST_F(ServicesInputerDataImplTest, ServicesInputerDataImplEnrollTest002, Test
 {
     auto allInOneProxy = new (std::nothrow) MockIAllInOneExecutor();
     ASSERT_TRUE(allInOneProxy != nullptr);
-    std::vector<uint8_t> data = {1, 2, 3, 4, 5};
+    std::vector<std::vector<uint8_t>> data = {{1, 2, 3, 4, 5}};
     std::shared_ptr<PinAuthAllInOneHdi> allInOnePtr = std::make_shared<PinAuthAllInOneHdi>(allInOneProxy);
     IInputerDataImpl inputerDataImpl(1, allInOnePtr);
     int32_t authSubType = 10000;
@@ -67,7 +67,7 @@ HWTEST_F(ServicesInputerDataImplTest, ServicesInputerDataImplEnrollTest002, Test
 
 HWTEST_F(ServicesInputerDataImplTest, ServicesInputerDataImplEnrollTest003, TestSize.Level0)
 {
-    std::vector<uint8_t> data = {1, 2, 3, 4, 5};
+    std::vector<std::vector<uint8_t>> data = {{1, 2, 3, 4, 5}};
     auto collectProxy = new (std::nothrow) MockICollectorExecutor();
     ASSERT_TRUE(collectProxy != nullptr);
     std::shared_ptr<PinAuthCollectorHdi> collectorPtr = std::make_shared<PinAuthCollectorHdi>(collectProxy);

@@ -136,7 +136,8 @@ void FuzzOnSetData(Parcel &parcel)
     int32_t errorCode = parcel.ReadInt32();
     FillFuzzUint8Vector(parcel, data);
     if (hdi_ != nullptr) {
-        hdi_->OnSetData(SCHEDULE_ID, authSubType, data, pinLength, errorCode);
+        std::vector<std::vector<uint8_t>> pinDatas = {data};
+        hdi_->OnSetData(SCHEDULE_ID, authSubType, pinDatas, pinLength, errorCode);
     }
     IAM_LOGI("end");
 }
@@ -146,8 +147,10 @@ void FuzzDelete(Parcel &parcel)
     IAM_LOGI("begin");
     std::vector<uint64_t> templateIdList;
     FillFuzzUint64Vector(parcel, templateIdList);
+    std::vector<uint8_t> extraInfo;
+    FillFuzzUint8Vector(parcel, extraInfo);
     if (hdi_ != nullptr) {
-        hdi_->Delete(templateIdList);
+        hdi_->Delete(templateIdList, extraInfo);
     }
     IAM_LOGI("end");
 }

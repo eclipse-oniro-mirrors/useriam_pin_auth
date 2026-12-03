@@ -33,22 +33,19 @@ public:
         const std::vector<uint8_t> &frameworkPublicKey, const std::vector<uint8_t> &extraInfo));
     MOCK_METHOD1(Cancel, int32_t(uint64_t scheduleId));
     MOCK_METHOD3(SendMessage, int32_t(uint64_t scheduleId, int32_t srcRole, const std::vector<uint8_t>& msg));
-    MOCK_METHOD5(SetData, int32_t(uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t>& data,
+    MOCK_METHOD5(SetData, int32_t(uint64_t scheduleId, uint64_t authSubType, const std::vector<PinData> &pinDatas,
         uint32_t pinLength, int32_t resultCode));
     MOCK_METHOD3(Enroll, int32_t(uint64_t scheduleId, const std::vector<uint8_t> &extraInfo,
         const sptr<IExecutorCallback> &callbackObj));
     MOCK_METHOD4(Authenticate, int32_t(uint64_t scheduleId, const std::vector<uint64_t>& templateIdList,
          const std::vector<uint8_t>& extraInfo, const sptr<IExecutorCallback>& callbackObj));
-    MOCK_METHOD1(Delete, int32_t(uint64_t templateId));
+    MOCK_METHOD2(Delete, int32_t(uint64_t templateId, const std::vector<uint8_t> &extraInfo));
     MOCK_METHOD3(GetProperty, int32_t(const std::vector<uint64_t>& templateIdList,
         const std::vector<int32_t>& propertyTypes, Property& property));
     MOCK_METHOD3(SendCommand, int32_t(int32_t commandId, const std::vector<uint8_t> &extraInfo,
         const sptr<IExecutorCallback> &callbackObj));
     MOCK_METHOD4(Abandon, int32_t(uint64_t scheduleId, uint64_t templateId, const std::vector<uint8_t>& extraInfo,
         const sptr<IExecutorCallback>& callbackObj));
-    MOCK_METHOD5(SetDataExt, int32_t(uint64_t scheduleId, uint64_t authSubType,
-        const std::vector<PinData>& pinDatas, uint32_t pinLength, int32_t resultCode));
-    MOCK_METHOD2(DeleteExt, int32_t(uint64_t templateId, const std::vector<uint8_t>& extraInfo));
 };
 } // namespace PinAuth
 } // namespace UserIam

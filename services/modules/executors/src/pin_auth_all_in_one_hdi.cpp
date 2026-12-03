@@ -18,6 +18,7 @@
 #include <map>
 
 #include "hdf_base.h"
+#include "securec.h"
 
 #include "iam_check.h"
 #include "iam_defines.h"
@@ -92,13 +93,24 @@ UserAuth::ResultCode PinAuthAllInOneHdi::SendMessage(
 }
 
 UserAuth::ResultCode PinAuthAllInOneHdi::OnSetData(uint64_t scheduleId, uint64_t authSubType,
-    const std::vector<uint8_t> &data, uint32_t pinLength, int32_t errorCode)
+    const std::vector<std::vector<uint8_t>> &pinDatas, uint32_t pinLength, int32_t errorCode)
 {
     if (allInOneProxy_ == nullptr) {
         IAM_LOGE("allInOneProxy is null");
         return UserAuth::ResultCode::GENERAL_ERROR;
     }
-    int32_t status = allInOneProxy_->SetData(scheduleId, authSubType, data, pinLength, errorCode);
+    std::vector<PinData> hdiPinDatas;
+    for (const auto &data : pinDatas) {
+        PinData pinData;
+        pinData.data = data;
+        hdiPinDatas.push_back(pinData);
+    }
+    int32_t status = allInOneProxy_->SetData(scheduleId, authSubType, hdiPinDatas, pinLength, errorCode);
+    for (auto &pinData : hdiPinDatas) {
+        if (!pinData.data.empty()) {
+            (void)memset_s(pinData.data.data(), pinData.data.size(), 0, pinData.data.size());
+        }
+    }
     UserAuth::ResultCode result = ConvertHdiResultCode(status);
     if (result != UserAuth::ResultCode::SUCCESS) {
         IAM_LOGE("OnSetData fail ret=%{public}d", result);
@@ -200,7 +212,8 @@ UserAuth::ResultCode PinAuthAllInOneHdi::Authenticate(
     return UserAuth::ResultCode::SUCCESS;
 }
 
-UserAuth::ResultCode PinAuthAllInOneHdi::Delete(const std::vector<uint64_t> &templateIdList)
+UserAuth::ResultCode PinAuthAllInOneHdi::Delete(const std::vector<uint64_t> &templateIdList,
+    const std::vector<uint8_t> &extraInfo)
 {
     if (allInOneProxy_ == nullptr) {
         IAM_LOGE("allInOneProxy is null");
@@ -210,11 +223,14 @@ UserAuth::ResultCode PinAuthAllInOneHdi::Delete(const std::vector<uint64_t> &tem
         IAM_LOGE("templateIdList is empty");
         return UserAuth::ResultCode::GENERAL_ERROR;
     }
-    int32_t status = allInOneProxy_->Delete(templateIdList[0]);
-    UserAuth::ResultCode result = ConvertHdiResultCode(status);
-    if (result != UserAuth::ResultCode::SUCCESS) {
-        IAM_LOGE("Delete fail ret=%{public}d", result);
-        return result;
+    for (const auto &templateId : templateIdList) {
+        int32_t status = allInOneProxy_->Delete(templateId, extraInfo);
+        UserAuth::ResultCode result = ConvertHdiResultCode(status);
+        if (result != UserAuth::ResultCode::SUCCESS) {
+            IAM_LOGE("Delete fail, templateId=%{public}llu, ret=%{public}d",
+                static_cast<unsigned long long>(templateId), result);
+            return result;
+        }
     }
     return UserAuth::ResultCode::SUCCESS;
 }

@@ -36,11 +36,15 @@ enum GetDataMode : int32_t {
     GET_DATA_MODE_ALL_IN_ONE_PRIVATE_PIN_AUTH = 7,
 };
 
+struct AlgoParameter {
+    uint32_t algoVersion{0};
+    std::vector<uint8_t> algoParameter;
+};
+
 struct InputerGetDataParam {
     GetDataMode mode{GET_DATA_MODE_NONE};
     int32_t authSubType{0};
-    uint32_t algoVersion{0};
-    std::vector<uint8_t> algoParameter;
+    std::vector<AlgoParameter> algoParameters;
     std::vector<uint8_t> challenge;
     sptr<InputerSetData> inputerSetData;
     int32_t userId;

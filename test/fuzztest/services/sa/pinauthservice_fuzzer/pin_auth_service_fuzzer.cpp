@@ -85,16 +85,6 @@ void FuzzCheckPermission(Parcel &parcel)
     IAM_LOGI("end");
 }
 
-void FuzzStartDriverManager(Parcel &parcel)
-{
-    IAM_LOGI("begin");
-    static_cast<void>(parcel);
-    if (g_service != nullptr) {
-        g_service->StartDriverManager();
-    }
-    IAM_LOGI("end");
-}
-
 void FuzzOnStop(Parcel &parcel)
 {
     IAM_LOGI("begin");
@@ -106,8 +96,7 @@ void FuzzOnStop(Parcel &parcel)
 }
 
 using FuzzFunc = decltype(FuzzRegisterInputer);
-FuzzFunc *g_fuzzFuncs[] = {FuzzRegisterInputer, FuzzUnRegisterInputer, FuzzCheckPermission, FuzzStartDriverManager,
-    FuzzOnStop};
+FuzzFunc *g_fuzzFuncs[] = {FuzzRegisterInputer, FuzzUnRegisterInputer, FuzzCheckPermission, FuzzOnStop};
 
 void PinAuthServiceFuzzTest(const uint8_t *data, size_t size)
 {

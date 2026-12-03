@@ -72,9 +72,8 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
         .scheduleId = tempScheduleId,
     };
     std::shared_ptr<PinAuthCollectorHdi> pinAuthCollectorHdi = MakeShared<PinAuthCollectorHdi>(nullptr);
-    std::vector<uint8_t> algoParameter = {1, 2, 3, 4, 5};
+    std::vector<PinAlgoParameter> algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5}}};
     uint64_t authSubType = 0;
-    uint32_t algoVersion = 0;
     std::vector<uint8_t> challenge = {1, 2, 3, 4, 5};
     std::string pinComplexityReg = {};
 
@@ -85,7 +84,7 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
     PinAuthManager::GetInstance().pinAuthInputerMap_.emplace(tempTokenId, inputer);
     callbackHdi.pinAuthAllInOneHdi_ = nullptr;
     callbackHdi.pinAuthCollectorHdi_ = nullptr;
-    EXPECT_EQ(callbackHdi.OnGetData(algoParameter, authSubType, algoVersion, challenge, pinComplexityReg), HDF_FAILURE);
+    EXPECT_EQ(callbackHdi.OnGetData(algoParameters, authSubType, challenge, pinComplexityReg), HDF_FAILURE);
 }
 
 HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_004, TestSize.Level0)
@@ -99,9 +98,8 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
         .scheduleId = tempScheduleId,
     };
     std::shared_ptr<PinAuthCollectorHdi> pinAuthCollectorHdi = MakeShared<PinAuthCollectorHdi>(nullptr);
-    std::vector<uint8_t> algoParameter = {1, 2, 3, 4, 5};
+    std::vector<PinAlgoParameter> algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5}}};
     uint64_t authSubType = 0;
-    uint32_t algoVersion = 0;
     std::vector<uint8_t> challenge = {1, 2, 3, 4, 5};
     std::string pinComplexityReg = {};
 
@@ -110,7 +108,7 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
     sptr<InputerGetData> inputer(new (std::nothrow) MockInputerGetData());
     callbackHdi.tokenId_ = tempTokenId;
     PinAuthManager::GetInstance().pinAuthInputerMap_.emplace(tempTokenId, inputer);
-    EXPECT_EQ(callbackHdi.OnGetData(algoParameter, authSubType, algoVersion, challenge, pinComplexityReg), HDF_SUCCESS);
+    EXPECT_EQ(callbackHdi.OnGetData(algoParameters, authSubType, challenge, pinComplexityReg), HDF_SUCCESS);
 }
 
 HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_003, TestSize.Level0)
@@ -127,9 +125,8 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
     };
     PinAuthExecutorCallbackHdi callbackHdi(
         executeCallback, pinAuthAllInOneHdi, executorParam, GET_DATA_MODE_ALL_IN_ONE_PIN_ENROLL);
-    std::vector<uint8_t> algoParameter = {1, 2, 3, 4, 5};
+    std::vector<PinAlgoParameter> algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5}}};
     uint64_t authSubType = 0;
-    uint32_t algoVersion = 0;
     std::vector<uint8_t> challenge = {1, 2, 3, 4, 5};
     std::string pinComplexityReg = {};
 
@@ -137,7 +134,7 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
     callbackHdi.tokenId_ = tempTokenId;
     PinAuthManager::GetInstance().pinAuthInputerMap_.emplace(tempTokenId, inputer);
     
-    EXPECT_EQ(callbackHdi.OnGetData(algoParameter, authSubType, algoVersion, challenge, pinComplexityReg), HDF_SUCCESS);
+    EXPECT_EQ(callbackHdi.OnGetData(algoParameters, authSubType, challenge, pinComplexityReg), HDF_SUCCESS);
 }
 
 
@@ -235,12 +232,11 @@ HWTEST_F(PinAuthExecutorCallbackHdiUnitTest, PinAuthExecutorCallback_OnGetData_0
     };
     PinAuthExecutorCallbackHdi callbackHdi(
         executeCallback, pinAuthAllInOneHdi, executorParam, GET_DATA_MODE_ALL_IN_ONE_PIN_ENROLL);
-    std::vector<uint8_t> algoParameter = {1, 2, 3, 4, 5};
+    std::vector<PinAlgoParameter> algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5}}};
     uint64_t authSubType = 0;
-    uint32_t algoVersion = 0;
     std::vector<uint8_t> challenge = {1, 2, 3, 4, 5};
     std::string pinComplexityReg = {};
-    EXPECT_EQ(callbackHdi.OnGetData(algoParameter, authSubType, algoVersion, challenge, pinComplexityReg),
+    EXPECT_EQ(callbackHdi.OnGetData(algoParameters, authSubType, challenge, pinComplexityReg),
         HDF_SUCCESS);
 }
 

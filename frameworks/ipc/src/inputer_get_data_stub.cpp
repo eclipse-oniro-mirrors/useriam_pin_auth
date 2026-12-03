@@ -15,6 +15,7 @@
 
 #include "inputer_get_data_stub.h"
 
+#include "iam_check.h"
 #include "iam_logger.h"
 #include "iam_common_defines.h"
 
@@ -43,49 +44,26 @@ int32_t InputerGetDataStub::OnRemoteRequest(uint32_t code, MessageParcel &data, 
 bool InputerGetDataStub::ReadInputerGetDataParam(MessageParcel &data, InputerGetDataParam &getDataParam)
 {
     int32_t mode;
-    if (!data.ReadInt32(mode)) {
-        IAM_LOGE("failed to read mode");
-        return false;
-    }
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadInt32(mode), false);
     getDataParam.mode = static_cast<GetDataMode>(mode);
-    if (!data.ReadInt32(getDataParam.authSubType)) {
-        IAM_LOGE("failed to read authSubType");
-        return false;
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadInt32(getDataParam.authSubType), false);
+    uint32_t algoParametersSize = 0;
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadUint32(algoParametersSize), false);
+    getDataParam.algoParameters.clear();
+    for (uint32_t i = 0; i < algoParametersSize; i++) {
+        AlgoParameter algoParam;
+        IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadUint32(algoParam.algoVersion), false);
+        IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadUInt8Vector(&(algoParam.algoParameter)), false);
+        getDataParam.algoParameters.push_back(algoParam);
     }
-    if (!data.ReadUint32(getDataParam.algoVersion)) {
-        IAM_LOGE("failed to read algoVersion");
-        return false;
-    }
-    if (!data.ReadUInt8Vector(&(getDataParam.algoParameter))) {
-        IAM_LOGE("failed to read algoParameter");
-        return false;
-    }
-    if (!data.ReadUInt8Vector(&(getDataParam.challenge))) {
-        IAM_LOGE("failed to read challenge");
-        return false;
-    }
-    if (!data.ReadInt32(getDataParam.userId)) {
-        IAM_LOGE("failed to read userId");
-        return false;
-    }
-    if (!data.ReadString(getDataParam.complexityReg)) {
-        IAM_LOGE("failed to read complexityReg");
-        return false;
-    }
-    if (!data.ReadInt32(getDataParam.authIntent)) {
-        IAM_LOGE("failed to read authIntent");
-        return false;
-    }
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadUInt8Vector(&(getDataParam.challenge)), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadInt32(getDataParam.userId), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadString(getDataParam.complexityReg), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.ReadInt32(getDataParam.authIntent), false);
     sptr<IRemoteObject> obj = data.ReadRemoteObject();
-    if (obj == nullptr) {
-        IAM_LOGE("failed to read remote object");
-        return false;
-    }
+    IF_FALSE_LOGE_AND_RETURN_VAL(obj != nullptr, false);
     getDataParam.inputerSetData = iface_cast<InputerSetData>(obj);
-    if (getDataParam.inputerSetData == nullptr) {
-        IAM_LOGE("inputerSetData is nullptr");
-        return false;
-    }
+    IF_FALSE_LOGE_AND_RETURN_VAL(getDataParam.inputerSetData != nullptr, false);
     return true;
 }
 

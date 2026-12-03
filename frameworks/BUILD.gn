@@ -136,7 +136,10 @@ ohos_source_set("pinauth_ipc") {
     "ipc/src/pin_auth_stub.cpp",
   ]
 
-  configs = [ "../common:iam_log_config" ]
+  configs = [
+    "../common:iam_log_config",
+    "../common:iam_utils_config",
+  ]
   public_configs = [ ":pinauth_ipc_config" ]
 
   external_deps = [

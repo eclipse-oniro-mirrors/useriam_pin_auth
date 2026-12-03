@@ -49,8 +49,7 @@ HWTEST_F(InputerGetDataProxyTest, InputerGetDataProxyTest001, TestSize.Level0)
     InputerGetDataParam testParam = {
         .mode = GET_DATA_MODE_ALL_IN_ONE_PIN_AUTH,
         .authSubType = 10000,
-        .algoVersion = PIN_ALGO_VERSION_V0,
-        .algoParameter = {1, 2, 3, 4, 5, 6},
+        .algoParameters = {{.algoVersion = PIN_ALGO_VERSION_V0, .algoParameter = {1, 2, 3, 4, 5, 6}}},
         .challenge = {2, 3, 4, 5, 6, 7},
         .inputerSetData = new (std::nothrow) MockInputerSetData(),
     };
@@ -68,8 +67,9 @@ HWTEST_F(InputerGetDataProxyTest, InputerGetDataProxyTest001, TestSize.Level0)
         .WillOnce([&testParam](const InputerGetDataParam &getDataParam) {
             EXPECT_EQ(getDataParam.mode, testParam.mode);
             EXPECT_EQ(getDataParam.authSubType, testParam.authSubType);
-            EXPECT_EQ(getDataParam.algoVersion, testParam.algoVersion);
-            EXPECT_THAT(getDataParam.algoParameter, ElementsAre(1, 2, 3, 4, 5, 6));
+            ASSERT_EQ(getDataParam.algoParameters.size(), 1);
+            EXPECT_EQ(getDataParam.algoParameters[0].algoVersion, testParam.algoParameters[0].algoVersion);
+            EXPECT_THAT(getDataParam.algoParameters[0].algoParameter, ElementsAre(1, 2, 3, 4, 5, 6));
             EXPECT_THAT(getDataParam.challenge, ElementsAre(2, 3, 4, 5, 6, 7));
             return;
         });
@@ -86,8 +86,7 @@ HWTEST_F(InputerGetDataProxyTest, InputerGetDataProxyTest002, TestSize.Level0)
     InputerGetDataParam testParam = {
         .mode = GET_DATA_MODE_ALL_IN_ONE_PIN_AUTH,
         .authSubType = 10000,
-        .algoVersion = 0,
-        .algoParameter = {1, 2, 3, 4, 5, 6},
+        .algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5, 6}}},
         .challenge = {2, 3, 4, 5, 6, 7},
         .inputerSetData = new (std::nothrow) MockInputerSetData(),
     };
@@ -105,8 +104,7 @@ HWTEST_F(InputerGetDataProxyTest, OnGetDataTest001, TestSize.Level0)
     InputerGetDataParam testParam = {
         .mode = GET_DATA_MODE_ALL_IN_ONE_PIN_AUTH,
         .authSubType = 10000,
-        .algoVersion = 0,
-        .algoParameter = {1, 2, 3, 4, 5, 6},
+        .algoParameters = {{.algoVersion = 0, .algoParameter = {1, 2, 3, 4, 5, 6}}},
         .challenge = {2, 3, 4, 5, 6, 7},
         .inputerSetData = nullptr,
     };

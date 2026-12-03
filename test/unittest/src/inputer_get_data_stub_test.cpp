@@ -48,9 +48,10 @@ void GetMockInputerGetDataService(MockInputerGetDataService *service, int32_t *t
 {
     ON_CALL(*service, OnGetData)
         .WillByDefault([&testErrorCode](const InputerGetDataParam &getDataParam) {
-            if (getDataParam.inputerSetData != nullptr) {
+            if (getDataParam.inputerSetData != nullptr && !getDataParam.algoParameters.empty()) {
+                std::vector<std::vector<uint8_t>> dataOuts = {getDataParam.algoParameters[0].algoParameter};
                 getDataParam.inputerSetData->OnSetData(
-                    getDataParam.authSubType, getDataParam.algoParameter, 0, *testErrorCode);
+                    getDataParam.authSubType, dataOuts, 0, *testErrorCode);
             }
         }
     );
@@ -76,6 +77,7 @@ HWTEST_F(InputerGetDataStubTest, InputerGetDataStubTestOnGetData001, TestSize.Le
     EXPECT_TRUE(data.WriteInterfaceToken(InputerGetData::GetDescriptor()));
     EXPECT_TRUE(data.WriteInt32(testMode));
     EXPECT_TRUE(data.WriteInt32(testAuthSubType));
+    EXPECT_TRUE(data.WriteUint32(1)); // algoParameters size
     EXPECT_TRUE(data.WriteUint32(testAlgoVersion));
     EXPECT_TRUE(data.WriteUInt8Vector(testSalt));
     EXPECT_TRUE(data.WriteUInt8Vector(testChallenge));
@@ -133,13 +135,15 @@ HWTEST_F(InputerGetDataStubTest, OnRemoteRequestTest001, TestSize.Level0)
             [&testAuthSubType, &testAlgoVersion, &testMode, &testErrorCode](
                 const InputerGetDataParam &getDataParam) {
                     EXPECT_EQ(getDataParam.authSubType, testAuthSubType);
-                    EXPECT_THAT(getDataParam.algoParameter, ElementsAre(1, 2, 3, 4, 5));
+                    ASSERT_EQ(getDataParam.algoParameters.size(), 1);
+                    EXPECT_THAT(getDataParam.algoParameters[0].algoParameter, ElementsAre(1, 2, 3, 4, 5));
                     EXPECT_THAT(getDataParam.challenge, ElementsAre(2, 3, 4, 5, 6));
-                    EXPECT_EQ(getDataParam.algoVersion, testAlgoVersion);
+                    EXPECT_EQ(getDataParam.algoParameters[0].algoVersion, testAlgoVersion);
                     EXPECT_EQ(getDataParam.mode, testMode);
                     if (getDataParam.inputerSetData != nullptr) {
+                        std::vector<std::vector<uint8_t>> dataOuts = {getDataParam.algoParameters[0].algoParameter};
                         getDataParam.inputerSetData->OnSetData(
-                            getDataParam.authSubType, getDataParam.algoParameter, 0, testErrorCode);
+                            getDataParam.authSubType, dataOuts, 0, testErrorCode);
                     }
             }
         );
@@ -151,6 +155,7 @@ HWTEST_F(InputerGetDataStubTest, OnRemoteRequestTest001, TestSize.Level0)
     EXPECT_TRUE(data.WriteInterfaceToken(InputerGetData::GetDescriptor()));
     EXPECT_TRUE(data.WriteInt32(testMode));
     EXPECT_TRUE(data.WriteInt32(testAuthSubType));
+    EXPECT_TRUE(data.WriteUint32(1)); // algoParameters size
     EXPECT_TRUE(data.WriteUint32(testAlgoVersion));
     EXPECT_TRUE(data.WriteUInt8Vector(testSalt));
     EXPECT_TRUE(data.WriteUInt8Vector(testChallenge));

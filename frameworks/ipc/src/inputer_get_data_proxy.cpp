@@ -15,6 +15,7 @@
 
 #include "inputer_get_data_proxy.h"
 
+#include "iam_check.h"
 #include "iam_logger.h"
 
 #define LOG_TAG "PIN_AUTH_SA"
@@ -24,42 +25,18 @@ namespace UserIam {
 namespace PinAuth {
 bool InputerGetDataProxy::WriteInputerGetDataParam(MessageParcel &data, const InputerGetDataParam &getDataParam)
 {
-    if (!data.WriteInt32(getDataParam.mode)) {
-        IAM_LOGE("write mode fail");
-        return false;
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteInt32(getDataParam.mode), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteInt32(getDataParam.authSubType), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteUint32(static_cast<uint32_t>(getDataParam.algoParameters.size())), false);
+    for (const auto &algoParam : getDataParam.algoParameters) {
+        IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteUint32(algoParam.algoVersion), false);
+        IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteUInt8Vector(algoParam.algoParameter), false);
     }
-    if (!data.WriteInt32(getDataParam.authSubType)) {
-        IAM_LOGE("write authSubType fail");
-        return false;
-    }
-    if (!data.WriteUint32(getDataParam.algoVersion)) {
-        IAM_LOGE("write algoVersion fail");
-        return false;
-    }
-    if (!data.WriteUInt8Vector(getDataParam.algoParameter)) {
-        IAM_LOGE("write algoParameter fail");
-        return false;
-    }
-    if (!data.WriteUInt8Vector(getDataParam.challenge)) {
-        IAM_LOGE("write challenge fail");
-        return false;
-    }
-    if (!data.WriteInt32(getDataParam.userId)) {
-        IAM_LOGE("write userId fail");
-        return false;
-    }
-    if (!data.WriteString(getDataParam.complexityReg)) {
-        IAM_LOGE("write complexityReg fail");
-        return false;
-    }
-    if (!data.WriteInt32(getDataParam.authIntent)) {
-        IAM_LOGE("write authIntent fail");
-        return false;
-    }
-    if (!data.WriteRemoteObject(getDataParam.inputerSetData->AsObject())) {
-        IAM_LOGE("write inputerData fail");
-        return false;
-    }
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteUInt8Vector(getDataParam.challenge), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteInt32(getDataParam.userId), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteString(getDataParam.complexityReg), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteInt32(getDataParam.authIntent), false);
+    IF_FALSE_LOGE_AND_RETURN_VAL(data.WriteRemoteObject(getDataParam.inputerSetData->AsObject()), false);
     return true;
 }
 

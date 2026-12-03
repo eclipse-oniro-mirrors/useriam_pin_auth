@@ -39,12 +39,17 @@ public:
 
 private:
     bool GetSha256(const std::vector<uint8_t> &data, std::vector<uint8_t> &out);
-    void GetPinData(
-        int32_t authSubType, const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode);
-    void GetRecoveryKeyData(const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode);
+    bool ComputeScryptData(const AlgoParameter &algoParam, const std::vector<uint8_t> &dataIn,
+        int32_t authSubType, std::vector<uint8_t> &dataOut);
+    void GetPinData(int32_t authSubType, const std::vector<uint8_t> &dataIn,
+        std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode);
+    void GetRecoveryKeyData(const std::vector<uint8_t> &dataIn,
+        std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode);
     void GetPrivatePinData(
-        int32_t authSubType, const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode);
-    void OnSetDataInner(int32_t authSubType, std::vector<uint8_t> &setData, uint32_t pinLength, int32_t errorCode);
+        int32_t authSubType, const std::vector<uint8_t> &dataIn,
+        std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode);
+    void OnSetDataInner(int32_t authSubType, std::vector<std::vector<uint8_t>> &setDatas,
+        uint32_t pinLength, int32_t errorCode);
     int32_t CheckPinComplexity(int32_t authSubType, const std::vector<uint8_t> &data);
     bool CheckEdmPinComplexity(int32_t authSubType, std::vector<uint8_t> &input);
     bool CheckSpecialPinComplexity(std::vector<uint8_t> &input, int32_t authSubType);
@@ -52,8 +57,7 @@ private:
     bool CheckPinComplexityByReg(std::vector<uint8_t> &input, const std::string &complexityReg);
 
     GetDataMode mode_ = GET_DATA_MODE_NONE;
-    uint32_t algoVersion_ = 0;
-    std::vector<uint8_t> algoParameter_;
+    std::vector<AlgoParameter> algoParameters_;
     sptr<InputerSetData> inputerSetData_;
     std::string complexityReg_;
     int32_t userId_;

@@ -55,7 +55,8 @@ void FuzzRegisterInputer(Parcel &parcel)
     int32_t errorCode = parcel.ReadInt32();
     FillFuzzUint8Vector(parcel, data);
     if (g_service != nullptr) {
-        g_service->OnSetData(authSubType, data, pinLength, errorCode);
+        std::vector<std::vector<uint8_t>> dataOuts = {data};
+        g_service->OnSetData(authSubType, dataOuts, pinLength, errorCode);
     }
     IAM_LOGI("end");
 }

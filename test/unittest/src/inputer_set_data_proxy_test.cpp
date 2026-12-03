@@ -46,7 +46,7 @@ void InputerSetDataProxyTest::TearDown()
 HWTEST_F(InputerSetDataProxyTest, InputerSetDataProxyTest, TestSize.Level0)
 {
     int32_t testAuthSubType = 10000;
-    std::vector<uint8_t> testData = {1, 2, 3, 4, 5, 6};
+    std::vector<std::vector<uint8_t>> testData = {{1, 2, 3, 4, 5, 6}};
     int32_t testErrorCode = 0;
     uint32_t testPinLength = 0;
     sptr<MockRemoteObject> obj(new (std::nothrow) MockRemoteObject());
@@ -59,9 +59,10 @@ HWTEST_F(InputerSetDataProxyTest, InputerSetDataProxyTest, TestSize.Level0)
     EXPECT_CALL(*service, OnSetData(_, _, _, _))
         .Times(Exactly(1))
         .WillOnce([&testAuthSubType, &testErrorCode, &testPinLength]
-            (int32_t authSubType, std::vector<uint8_t> data, uint32_t pinLength, int32_t errorCode) {
+            (int32_t authSubType, std::vector<std::vector<uint8_t>> data, uint32_t pinLength, int32_t errorCode) {
             EXPECT_EQ(authSubType, testAuthSubType);
-            EXPECT_THAT(data, ElementsAre(1, 2, 3, 4, 5, 6));
+            ASSERT_EQ(data.size(), 1);
+            EXPECT_THAT(data[0], ElementsAre(1, 2, 3, 4, 5, 6));
             EXPECT_EQ(pinLength, testPinLength);
             EXPECT_EQ(errorCode, testErrorCode);
             return;

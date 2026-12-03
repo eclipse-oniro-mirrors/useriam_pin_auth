@@ -25,7 +25,7 @@ namespace UserIam {
 namespace PinAuth {
 class MockInputerDataImpl final : public InputerSetDataStub {
 public:
-    MOCK_METHOD4(OnSetData, void(int32_t authSubType, std::vector<uint8_t> data, uint32_t pinLength,
+    MOCK_METHOD4(OnSetData, void(int32_t authSubType, const std::vector<std::vector<uint8_t>> &data, uint32_t pinLength,
         int32_t errorCode));
 };
 } // namespace PinAuth
