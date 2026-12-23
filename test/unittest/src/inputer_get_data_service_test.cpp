@@ -69,8 +69,7 @@ HWTEST_F(InputerGetDataServiceTest, InputerGetDataServiceTest001, TestSize.Level
     InputerGetDataParam getDataParam = {
         .mode = testMode,
         .authSubType = testAuthSubType,
-        .algoVersion = testAlgoVersion,
-        .algoParameter = testSalt,
+        .algoParameters = {{.algoVersion = testAlgoVersion, .algoParameter = testSalt}},
         .challenge = {},
         .inputerSetData = testInputerSetData,
     };
@@ -93,8 +92,7 @@ HWTEST_F(InputerGetDataServiceTest, InputerGetDataServiceTest002, TestSize.Level
     InputerGetDataParam getDataParam = {
         .mode = testMode,
         .authSubType = testAuthSubType,
-        .algoVersion = testAlgoVersion,
-        .algoParameter = testSalt,
+        .algoParameters = {{.algoVersion = testAlgoVersion, .algoParameter = testSalt}},
         .challenge = {},
         .inputerSetData = nullptr,
     };
@@ -114,8 +112,7 @@ HWTEST_F(InputerGetDataServiceTest, InputerGetDataServiceTest003, TestSize.Level
     InputerGetDataParam getDataParam = {
         .mode = testMode,
         .authSubType = testAuthSubType,
-        .algoVersion = testAlgoVersion,
-        .algoParameter = testSalt,
+        .algoParameters = {{.algoVersion = testAlgoVersion, .algoParameter = testSalt}},
         .challenge = {},
         .inputerSetData = testInputerSetData,
     };

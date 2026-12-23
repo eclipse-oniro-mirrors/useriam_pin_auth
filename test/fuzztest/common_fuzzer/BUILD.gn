@@ -30,7 +30,10 @@ ohos_source_set("pinauth_ipc_fuzzer") {
     "../../../frameworks/ipc/src/pin_auth_stub.cpp",
   ]
 
-  configs = [ "../../../common:iam_log_config" ]
+  configs = [
+    "../../../common:iam_log_config",
+    "../../../common:iam_utils_config",
+  ]
   public_configs = [ "../../../frameworks:pinauth_ipc_config" ]
 
   external_deps = [

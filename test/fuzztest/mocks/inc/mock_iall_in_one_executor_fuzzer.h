@@ -51,7 +51,7 @@ public:
         return isTrueTest();
     }
 
-    int32_t SetData(uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t>& data, uint32_t pinLength,
+    int32_t SetData(uint64_t scheduleId, uint64_t authSubType, const std::vector<PinData> &pinDatas, uint32_t pinLength,
          int32_t resultCode) override
     {
         return isTrueTest();
@@ -69,7 +69,7 @@ public:
         return isTrueTest();
     }
 
-    int32_t Delete(uint64_t templateId) override
+    int32_t Delete(uint64_t templateId, const std::vector<uint8_t> &extraInfo) override
     {
         return isTrueTest();
     }
@@ -90,16 +90,6 @@ public:
         return isTrueTest();
     }
 
-    int32_t SetDataExt(uint64_t scheduleId, uint64_t authSubType, const std::vector<PinData>& pinDatas,
-        uint32_t pinLength, int32_t resultCode) override
-    {
-        return isTrueTest();
-    }
-
-    int32_t DeleteExt(uint64_t templateId, const std::vector<uint8_t>& extraInfo) override
-    {
-        return isTrueTest();
-    }
 private:
     bool isTrue_ = false;
     int32_t isTrueTest();

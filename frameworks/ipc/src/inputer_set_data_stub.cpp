@@ -48,7 +48,7 @@ void InputerSetDataStub::OnSetDataStub(MessageParcel &data, MessageParcel &reply
 {
     IAM_LOGI("start");
     int32_t subType;
-    std::vector<uint8_t> param;
+    std::vector<std::vector<uint8_t>> param;
     int32_t errorCode;
     uint32_t pinLength;
 
@@ -56,9 +56,18 @@ void InputerSetDataStub::OnSetDataStub(MessageParcel &data, MessageParcel &reply
         IAM_LOGE("failed to read subType");
         return;
     }
-    if (!data.ReadUInt8Vector(&param)) {
-        IAM_LOGE("failed to read param");
+    uint32_t dataSize = 0;
+    if (!data.ReadUint32(dataSize)) {
+        IAM_LOGE("failed to read data size");
         return;
+    }
+    for (uint32_t i = 0; i < dataSize; i++) {
+        std::vector<uint8_t> item;
+        if (!data.ReadUInt8Vector(&item)) {
+            IAM_LOGE("failed to read data item");
+            return;
+        }
+        param.push_back(std::move(item));
     }
     if (!data.ReadUint32(pinLength)) {
         IAM_LOGE("failed to read pinLength");

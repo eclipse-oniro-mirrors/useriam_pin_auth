@@ -60,8 +60,7 @@ bool DoInputerGetDataProxyFuzzTest(const uint8_t *rawData, size_t size)
     InputerGetDataParam param = {
         .mode = static_cast<GetDataMode>(parcel.ReadInt32()),
         .authSubType = parcel.ReadInt32(),
-        .algoVersion = parcel.ReadInt32(),
-        .algoParameter = algoParmeter,
+        .algoParameters = {{.algoVersion = static_cast<uint32_t>(parcel.ReadInt32()), .algoParameter = algoParmeter}},
         .challenge = challenge,
         .inputerSetData = inputerSetData,
     };

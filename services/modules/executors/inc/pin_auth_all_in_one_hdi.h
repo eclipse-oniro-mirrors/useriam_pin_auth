@@ -44,9 +44,10 @@ public:
         const std::shared_ptr<UserAuth::IExecuteCallback> &callbackObj) override;
     UserAuth::ResultCode Authenticate(uint64_t scheduleId, const UserAuth::AuthenticateParam &param,
         const std::shared_ptr<UserAuth::IExecuteCallback> &callbackObj) override;
-    UserAuth::ResultCode OnSetData(uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t> &data,
-        uint32_t pinLength, int32_t errorCode);
-    UserAuth::ResultCode Delete(const std::vector<uint64_t> &templateIdList) override;
+    UserAuth::ResultCode OnSetData(uint64_t scheduleId, uint64_t authSubType,
+        const std::vector<std::vector<uint8_t>> &pinDatas, uint32_t pinLength, int32_t errorCode);
+    UserAuth::ResultCode Delete(const std::vector<uint64_t> &templateIdList,
+        const std::vector<uint8_t> &extraInfo) override;
     UserAuth::ResultCode Cancel(uint64_t scheduleId) override;
     UserAuth::ResultCode GetProperty(const std::vector<uint64_t> &templateIdList,
         const std::vector<UserAuth::Attributes::AttributeKey> &keys, UserAuth::Property &property) override;

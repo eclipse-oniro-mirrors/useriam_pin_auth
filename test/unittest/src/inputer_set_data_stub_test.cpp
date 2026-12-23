@@ -53,9 +53,10 @@ HWTEST_F(InputerSetDataStubTest, InputerSetDataStubTestOnSetData001, TestSize.Le
     EXPECT_CALL(inputerDataImpl, OnSetData(_, _, _, _)).Times(1);
     ON_CALL(inputerDataImpl, OnSetData)
         .WillByDefault([&testAuthSubType, &testErrorCode, &testPinLength]
-            (int32_t authSubType, std::vector<uint8_t> data, uint32_t pinLength, int32_t errorCode) {
+            (int32_t authSubType, std::vector<std::vector<uint8_t>> data, uint32_t pinLength, int32_t errorCode) {
                 EXPECT_EQ(authSubType, testAuthSubType);
-                EXPECT_THAT(data, ElementsAre(1, 2, 3, 4, 5));
+                ASSERT_EQ(data.size(), 1);
+                EXPECT_THAT(data[0], ElementsAre(1, 2, 3, 4, 5));
                 EXPECT_EQ(pinLength, testPinLength);
                 EXPECT_EQ(errorCode, testErrorCode);
             }
@@ -66,6 +67,7 @@ HWTEST_F(InputerSetDataStubTest, InputerSetDataStubTestOnSetData001, TestSize.Le
 
     EXPECT_TRUE(data.WriteInterfaceToken(InputerSetData::GetDescriptor()));
     EXPECT_TRUE(data.WriteInt32(testAuthSubType));
+    EXPECT_TRUE(data.WriteUint32(1)); // data size
     EXPECT_TRUE(data.WriteUInt8Vector(testData));
     EXPECT_TRUE(data.WriteUint32(testPinLength));
     EXPECT_TRUE(data.WriteInt32(testErrorCode));

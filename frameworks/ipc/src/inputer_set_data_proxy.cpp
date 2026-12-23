@@ -22,7 +22,7 @@
 namespace OHOS {
 namespace UserIam {
 namespace PinAuth {
-void InputerSetDataProxy::OnSetData(int32_t authSubType, std::vector<uint8_t> data,
+void InputerSetDataProxy::OnSetData(int32_t authSubType, const std::vector<std::vector<uint8_t>> &data,
     uint32_t pinLength, int32_t errorCode)
 {
     IAM_LOGI("start");
@@ -36,8 +36,13 @@ void InputerSetDataProxy::OnSetData(int32_t authSubType, std::vector<uint8_t> da
     if (!dataParcel.WriteInt32(authSubType)) {
         IAM_LOGE("write authSubType fail");
     }
-    if (!dataParcel.WriteUInt8Vector(data)) {
-        IAM_LOGE("write data fail");
+    if (!dataParcel.WriteUint32(static_cast<uint32_t>(data.size()))) {
+        IAM_LOGE("write data size fail");
+    }
+    for (const auto &item : data) {
+        if (!dataParcel.WriteUInt8Vector(item)) {
+            IAM_LOGE("write data item fail");
+        }
     }
     if (!dataParcel.WriteUint32(pinLength)) {
         IAM_LOGE("write pinLength fail");

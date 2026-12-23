@@ -48,27 +48,73 @@ constexpr uint32_t PIN_QUESTION_MIN_LEN = 2;
 }
 
 InputerDataImpl::InputerDataImpl(const InputerGetDataParam &param)
-    : mode_(param.mode), algoVersion_(param.algoVersion), algoParameter_(param.algoParameter),
+    : mode_(param.mode), algoParameters_(param.algoParameters),
       inputerSetData_(param.inputerSetData), complexityReg_(param.complexityReg), userId_(param.userId),
       authIntent_(param.authIntent)
 {
 }
 
 void InputerDataImpl::GetRecoveryKeyData(
-    const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode)
+    const std::vector<uint8_t> &dataIn, std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode)
 {
-    if (algoVersion_ == RECOVERY_KEY_ALGO_VERSION_V0) {
-        if (GetSha256(dataIn, dataOut)) {
-            IAM_LOGI("recovery key data sha256 succeed");
-            errorCode = UserAuth::SUCCESS;
+    IAM_LOGI("start algoParameters size: %{public}zu", algoParameters_.size());
+    for (const auto &algoParam : algoParameters_) {
+        if (algoParam.algoVersion != RECOVERY_KEY_ALGO_VERSION_V0) {
+            IAM_LOGE("unsupport, algoVersion: %{public}u", algoParam.algoVersion);
+            errorCode = UserAuth::GENERAL_ERROR;
+            dataOuts.clear();
             return;
         }
+        std::vector<uint8_t> dataOut;
+        if (!GetSha256(dataIn, dataOut)) {
+            IAM_LOGE("recovery key data sha256 failed");
+            errorCode = UserAuth::GENERAL_ERROR;
+            dataOuts.clear();
+            return;
+        }
+        IAM_LOGI("recovery key data sha256 succeeded");
+        dataOuts.push_back(std::move(dataOut));
     }
-    IAM_LOGE("recovery key data sha256 failed");
+    errorCode = UserAuth::SUCCESS;
+}
+
+bool InputerDataImpl::ComputeScryptData(const AlgoParameter &algoParam, const std::vector<uint8_t> &dataIn,
+    int32_t authSubType, std::vector<uint8_t> &dataOut)
+{
+    auto scryptPointer = Common::MakeUnique<Scrypt>(algoParam.algoParameter);
+    if (scryptPointer == nullptr) {
+        IAM_LOGE("scryptPointer is nullptr");
+        return false;
+    }
+    if (authSubType == UserAuth::PIN_PATTERN) {
+        std::vector<uint8_t> patternDataIn(dataIn);
+        for (uint8_t &data : patternDataIn) {
+            data += 1;
+        }
+        scryptPointer->GetScrypt(patternDataIn, algoParam.algoVersion).swap(dataOut);
+        (void)memset_s(patternDataIn.data(), patternDataIn.size(), 0, patternDataIn.size());
+    } else {
+        scryptPointer->GetScrypt(dataIn, algoParam.algoVersion).swap(dataOut);
+    }
+    if (dataOut.empty()) {
+        IAM_LOGE("get scrypt fail");
+        return false;
+    }
+    if ((algoParam.algoVersion > PIN_ALGO_VERSION_V1) && (mode_ == GET_DATA_MODE_ALL_IN_ONE_PIN_ENROLL) &&
+        (!GetSha256(dataIn, dataOut))) {
+        IAM_LOGE("get sha256 fail");
+        if (!dataOut.empty()) {
+            (void)memset_s(dataOut.data(), dataOut.size(), 0, dataOut.size());
+        }
+        dataOut.clear();
+        return false;
+    }
+    return true;
 }
 
 void InputerDataImpl::GetPinData(
-    int32_t authSubType, const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode)
+    int32_t authSubType, const std::vector<uint8_t> &dataIn,
+    std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode)
 {
     IAM_LOGI("start authSubType: %{public}d", authSubType);
     errorCode = CheckPinComplexity(authSubType, dataIn);
@@ -76,40 +122,21 @@ void InputerDataImpl::GetPinData(
         IAM_LOGE("CheckPinComplexity enroll failed");
         return;
     }
-    auto scryptPointer = Common::MakeUnique<Scrypt>(algoParameter_);
-    if (scryptPointer == nullptr) {
-        IAM_LOGE("scryptPointer is nullptr");
-        return;
-    }
-    if (authSubType == UserAuth::PIN_PATTERN) {
-        std::vector<uint8_t> patternDataIn(dataIn);
-        for (uint8_t &data : patternDataIn) {
-            data += 1;
+    for (const auto &algoParam : algoParameters_) {
+        std::vector<uint8_t> dataOut;
+        if (!ComputeScryptData(algoParam, dataIn, authSubType, dataOut)) {
+            errorCode = UserAuth::GENERAL_ERROR;
+            dataOuts.clear();
+            return;
         }
-        scryptPointer->GetScrypt(patternDataIn, algoVersion_).swap(dataOut);
-        (void)memset_s(patternDataIn.data(), patternDataIn.size(), 0, patternDataIn.size());
-    } else {
-        scryptPointer->GetScrypt(dataIn, algoVersion_).swap(dataOut);
-    }
-    if (dataOut.empty()) {
-        IAM_LOGE("get scrypt fail");
-        return;
-    }
-    if ((algoVersion_ > PIN_ALGO_VERSION_V1) && (mode_ == GET_DATA_MODE_ALL_IN_ONE_PIN_ENROLL) &&
-        (!GetSha256(dataIn, dataOut))) {
-        IAM_LOGE("get sha256 fail");
-        if (!dataOut.empty()) {
-            (void)memset_s(dataOut.data(), dataOut.size(), 0, dataOut.size());
-        }
-        dataOut.clear();
+        dataOuts.push_back(std::move(dataOut));
     }
 }
 
-void InputerDataImpl::GetPrivatePinData(
-    int32_t authSubType, const std::vector<uint8_t> &dataIn, std::vector<uint8_t> &dataOut, int32_t &errorCode)
+void InputerDataImpl::GetPrivatePinData(int32_t authSubType, const std::vector<uint8_t> &dataIn,
+    std::vector<std::vector<uint8_t>> &dataOuts, int32_t &errorCode)
 {
     IAM_LOGI("start authSubType: %{public}d", authSubType);
-    errorCode = UserAuth::SUCCESS;
     if (mode_ == GET_DATA_MODE_ALL_IN_ONE_PRIVATE_PIN_ENROLL) {
         if (authSubType == UserAuth::PIN_PATTERN || authSubType == UserAuth::PIN_FOUR) {
             IAM_LOGE("unsupport type");
@@ -127,45 +154,62 @@ void InputerDataImpl::GetPrivatePinData(
             }
         }
     }
-
-    auto scryptPointer = Common::MakeUnique<Scrypt>(algoParameter_);
-    if (scryptPointer == nullptr) {
-        IAM_LOGE("scryptPointer is nullptr");
-        return;
+    for (const auto &algoParam : algoParameters_) {
+        auto scryptPointer = Common::MakeUnique<Scrypt>(algoParam.algoParameter);
+        if (scryptPointer == nullptr) {
+            IAM_LOGE("scryptPointer is nullptr");
+            errorCode = UserAuth::GENERAL_ERROR;
+            dataOuts.clear();
+            continue;
+        }
+        std::vector<uint8_t> dataOut;
+        scryptPointer->GetScrypt(dataIn, algoParam.algoVersion).swap(dataOut);
+        if (dataOut.empty()) {
+            IAM_LOGE("get scrypt fail");
+            errorCode = UserAuth::GENERAL_ERROR;
+            dataOuts.clear();
+            continue;
+        }
+        dataOuts.push_back(std::move(dataOut));
     }
-    scryptPointer->GetScrypt(dataIn, algoVersion_).swap(dataOut);
-    if (dataOut.empty()) {
-        IAM_LOGE("get scrypt fail");
-        return;
-    }
+    errorCode = UserAuth::SUCCESS;
 }
 
 void InputerDataImpl::OnSetData(int32_t authSubType, std::vector<uint8_t> data)
 {
-    IAM_LOGI("start userId:%{public}d, data size:%{public}zu, algo version:%{public}u, complexityReg size:%{public}zu",
-        userId_, data.size(), algoVersion_, complexityReg_.size());
-    std::vector<uint8_t> setData;
+    IAM_LOGI("start userId:%{public}d, data size:%{public}zu, complexityReg size:%{public}zu",
+        userId_, data.size(), complexityReg_.size());
+    if (algoParameters_.empty()) {
+        IAM_LOGE("algoParameters is empty");
+        if (!data.empty()) {
+            (void)memset_s(data.data(), data.size(), 0, data.size());
+        }
+        return;
+    }
+    std::vector<std::vector<uint8_t>> dataOuts;
     int32_t errorCode = UserAuth::GENERAL_ERROR;
     switch (mode_) {
         case GET_DATA_MODE_ALL_IN_ONE_RECOVERY_KEY_ENROLL:
         case GET_DATA_MODE_ALL_IN_ONE_RECOVERY_KEY_AUTH:
-            GetRecoveryKeyData(data, setData, errorCode);
+            GetRecoveryKeyData(data, dataOuts, errorCode);
             break;
         case GET_DATA_MODE_ALL_IN_ONE_PRIVATE_PIN_ENROLL:
         case GET_DATA_MODE_ALL_IN_ONE_PRIVATE_PIN_AUTH:
-            GetPrivatePinData(authSubType, data, setData, errorCode);
+            GetPrivatePinData(authSubType, data, dataOuts, errorCode);
             break;
         default:
-            GetPinData(authSubType, data, setData, errorCode);
+            GetPinData(authSubType, data, dataOuts, errorCode);
             break;
     }
     uint32_t pinLength = data.size();
-    OnSetDataInner(authSubType, setData, pinLength, errorCode);
+    OnSetDataInner(authSubType, dataOuts, pinLength, errorCode);
+    for (auto &dataOut : dataOuts) {
+        if (!dataOut.empty()) {
+            (void)memset_s(dataOut.data(), dataOut.size(), 0, dataOut.size());
+        }
+    }
     if (!data.empty()) {
         (void)memset_s(data.data(), data.size(), 0, data.size());
-    }
-    if (!setData.empty()) {
-        (void)memset_s(setData.data(), setData.size(), 0, setData.size());
     }
 }
 
@@ -186,14 +230,14 @@ bool InputerDataImpl::GetSha256(const std::vector<uint8_t> &data, std::vector<ui
     return true;
 }
 
-void InputerDataImpl::OnSetDataInner(int32_t authSubType, std::vector<uint8_t> &setData,
+void InputerDataImpl::OnSetDataInner(int32_t authSubType, std::vector<std::vector<uint8_t>> &setDatas,
     uint32_t pinLength, int32_t errorCode)
 {
     if (inputerSetData_ == nullptr) {
         IAM_LOGE("inputerSetData is nullptr");
         return;
     }
-    inputerSetData_->OnSetData(authSubType, setData, pinLength, errorCode);
+    inputerSetData_->OnSetData(authSubType, setDatas, pinLength, errorCode);
 }
 
 bool InputerDataImpl::CheckPinSizeBySubType(int32_t authSubType, size_t size)

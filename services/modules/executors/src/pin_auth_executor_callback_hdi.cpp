@@ -106,22 +106,30 @@ int32_t PinAuthExecutorCallbackHdi::OnResult(int32_t code, const std::vector<uin
     return HDF_SUCCESS;
 }
 
-int32_t PinAuthExecutorCallbackHdi::OnGetData(const std::vector<uint8_t> &algoParameter, uint64_t authSubType,
-    uint32_t algoVersion, const std::vector<uint8_t> &challenge, const std::string &complexityReg)
+int32_t PinAuthExecutorCallbackHdi::OnGetData(const std::vector<PinAlgoParameter> &algoParameters,
+    uint64_t authSubType, const std::vector<uint8_t> &challenge, const std::string &complexityReg)
 {
     IAM_LOGI("Start, userId:%{public}d, tokenId_:%{public}s, authIntent:%{public}d, complexityReg size %{public}zu",
         userId_, GET_MASKED_STRING(tokenId_).c_str(), authIntent_, complexityReg.size());
+    if (algoParameters.empty()) {
+        IAM_LOGE("algoParameters is empty");
+        return HDF_FAILURE;
+    }
     sptr<InputerGetData> inputer = PinAuthManager::GetInstance().GetInputerLock(tokenId_);
     IF_FALSE_LOGE_AND_RETURN_VAL(inputer != nullptr, HDF_FAILURE);
     InputerGetDataParam param = {
         .mode = mode_,
-        .authSubType = authSubType,
-        .algoVersion = algoVersion,
-        .algoParameter = algoParameter,
+        .authSubType = static_cast<int32_t>(authSubType),
         .challenge = challenge,
         .userId = userId_,
         .authIntent = authIntent_,
     };
+    for (const auto &algoParam : algoParameters) {
+        AlgoParameter algoParamNew;
+        algoParamNew.algoVersion = algoParam.algoVersion;
+        algoParamNew.algoParameter = algoParam.algoParameter;
+        param.algoParameters.push_back(algoParamNew);
+    }
     if (mode_ == GET_DATA_MODE_ALL_IN_ONE_PIN_ENROLL ||
         (authIntent_ == SPECIFY_PIN_COMPLEXITY && mode_ == GET_DATA_MODE_ALL_IN_ONE_PIN_AUTH)) {
         param.complexityReg = complexityReg;
@@ -140,14 +148,6 @@ int32_t PinAuthExecutorCallbackHdi::OnGetData(const std::vector<uint8_t> &algoPa
         return HDF_SUCCESS;
     }
     return HDF_FAILURE;
-}
-
-int32_t PinAuthExecutorCallbackHdi::OnGetDataExt(const std::vector<PinAlgoParameter> &algoParameters,
-    uint64_t authSubType, const std::vector<uint8_t> &challenge, const std::string &complexityReg)
-{
-    IAM_LOGI("OnGetDataExt is not supported, authSubType:%{public}llu, algoParameters size:%{public}zu",
-        (unsigned long long)authSubType, algoParameters.size());
-    return HDF_ERR_NOT_SUPPORT;
 }
 
 int32_t PinAuthExecutorCallbackHdi::OnTip(int32_t tip, const std::vector<uint8_t> &extraInfo)

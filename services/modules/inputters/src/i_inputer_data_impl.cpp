@@ -33,7 +33,8 @@ IInputerDataImpl::IInputerDataImpl(uint64_t scheduleId, std::shared_ptr<PinAuthC
 
 IInputerDataImpl::~IInputerDataImpl() {}
 
-void IInputerDataImpl::OnSetData(int32_t authSubType, std::vector<uint8_t> data, uint32_t pinLength, int32_t errorCode)
+void IInputerDataImpl::OnSetData(int32_t authSubType, const std::vector<std::vector<uint8_t>> &data,
+    uint32_t pinLength, int32_t errorCode)
 {
     IAM_LOGI("start");
     std::lock_guard<std::mutex> guard(mutex_);
@@ -45,7 +46,8 @@ void IInputerDataImpl::OnSetData(int32_t authSubType, std::vector<uint8_t> data,
         }
     } else if (collectorHdi_ != nullptr) {
         IAM_LOGI("collector set data");
-        if (collectorHdi_->OnSetData(scheduleId_, authSubType, data, errorCode) != SUCCESS) {
+        if (collectorHdi_->OnSetData(scheduleId_, authSubType,
+            data.empty() ? std::vector<uint8_t>{} : data[0], errorCode) != SUCCESS) {
             IAM_LOGE("event has canceled");
             return;
         }
