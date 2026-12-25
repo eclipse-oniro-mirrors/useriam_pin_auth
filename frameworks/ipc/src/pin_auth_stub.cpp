@@ -65,10 +65,8 @@ void PinAuthStub::RegisterInputerStub(MessageParcel &data, MessageParcel &reply)
     }
 }
 
-void PinAuthStub::UnRegisterInputerStub(MessageParcel &data, MessageParcel &reply)
+void PinAuthStub::UnRegisterInputerStub([[maybe_unused]] MessageParcel &data, [[maybe_unused]] MessageParcel &reply)
 {
-    (void)data;
-    (void)reply;
     IAM_LOGI("start");
     UnRegisterInputer();
 }

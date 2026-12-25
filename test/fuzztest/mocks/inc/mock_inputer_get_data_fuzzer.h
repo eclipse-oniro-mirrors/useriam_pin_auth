@@ -24,9 +24,8 @@ namespace PinAuth {
 using namespace OHOS;
 class MockInputerGetDataFuzzer : public InputerGetData {
 public:
-    void OnGetData(const InputerGetDataParam &getDataParam)
+    void OnGetData([[maybe_unused]] const InputerGetDataParam &getDataParam)
     {
-        static_cast<void>(getDataParam);
     }
 
     sptr<IRemoteObject> AsObject()

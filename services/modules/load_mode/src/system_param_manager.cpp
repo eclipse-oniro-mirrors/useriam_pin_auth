@@ -24,9 +24,8 @@ namespace OHOS {
 namespace UserIam {
 namespace PinAuth {
 namespace {
-void OnParamChg(const char *key, const char *value, void *context)
+void OnParamChg(const char *key, const char *value, [[maybe_unused]] void *context)
 {
-    (void)context;
     IF_FALSE_LOGE_AND_RETURN(key != nullptr);
     IF_FALSE_LOGE_AND_RETURN(value != nullptr);
     SystemParamManager::GetInstance().OnParamChange(std::string(key), std::string(value));

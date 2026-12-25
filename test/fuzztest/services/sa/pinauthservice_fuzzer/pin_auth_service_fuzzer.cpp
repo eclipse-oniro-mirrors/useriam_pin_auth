@@ -39,9 +39,8 @@ namespace PinAuth {
 namespace {
 class DummyRemoteInputer : public InputerGetData {
 public:
-    void OnGetData(const InputerGetDataParam &getDataParam)
+    void OnGetData([[maybe_unused]] const InputerGetDataParam &getDataParam)
     {
-        static_cast<void>(getDataParam);
     }
     sptr<IRemoteObject> AsObject()
     {
@@ -85,10 +84,9 @@ void FuzzCheckPermission(Parcel &parcel)
     IAM_LOGI("end");
 }
 
-void FuzzOnStop(Parcel &parcel)
+void FuzzOnStop([[maybe_unused]] Parcel &parcel)
 {
     IAM_LOGI("begin");
-    static_cast<void>(parcel);
     if (g_service != nullptr) {
         g_service->OnStop();
     }
