@@ -43,18 +43,16 @@ namespace {
 
 std::shared_ptr<PinAuthDriverHdi> pinAuthDriverHdi_(nullptr);
 
-void InitPinAuthDriverHdi(Parcel &parcel)
+void InitPinAuthDriverHdi([[maybe_unused]] Parcel &parcel)
 {
-    static_cast<void>(parcel);
     std::shared_ptr<PinAuthInterfaceAdapter> adapter = Common::MakeShared<MockPinAuthInterfaceAdapterFuzzer>();
     pinAuthDriverHdi_ = Common::MakeShared<PinAuthDriverHdi>(adapter);
     IAM_LOGI("end");
 }
 
-void FuzzGetExecutorList(Parcel &parcel)
+void FuzzGetExecutorList([[maybe_unused]] Parcel &parcel)
 {
     IAM_LOGI("begin");
-    static_cast<void>(parcel);
     std::vector<std::shared_ptr<UserAuth::IAuthExecutorHdi>> executorList;
     if (pinAuthDriverHdi_ != nullptr) {
         pinAuthDriverHdi_->GetExecutorList(executorList);
@@ -62,10 +60,9 @@ void FuzzGetExecutorList(Parcel &parcel)
     IAM_LOGI("end");
 }
 
-void FuzzOnHdiDisconnect(Parcel &parcel)
+void FuzzOnHdiDisconnect([[maybe_unused]] Parcel &parcel)
 {
     IAM_LOGI("begin");
-    static_cast<void>(parcel);
     if (pinAuthDriverHdi_ != nullptr) {
         pinAuthDriverHdi_->OnHdiDisconnect();
     }

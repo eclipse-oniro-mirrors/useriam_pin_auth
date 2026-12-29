@@ -48,9 +48,8 @@ auto executorProxy_ = sptr<IAllInOneExecutor>(new (std::nothrow) MockIAllInOneEx
 std::shared_ptr<PinAuthAllInOneHdi> hdi_(nullptr);
 std::shared_ptr<UserAuth::IExecuteCallback> iExecutorCallback_ = Common::MakeShared<MockIExecutorCallbackFuzzer>();
 
-void InitPinAuthAllInOneHdi(Parcel &parcel)
+void InitPinAuthAllInOneHdi([[maybe_unused]] Parcel &parcel)
 {
-    static_cast<void>(parcel);
     hdi_ = Common::MakeShared<PinAuthAllInOneHdi>(executorProxy_);
 }
 

@@ -33,7 +33,7 @@ namespace UserIam {
 namespace PinAuth {
 class PinAuthRegisterImpl : public PinAuthRegister, public NoCopyable {
 public:
-    static PinAuthRegisterImpl& Instance();
+    static PinAuthRegisterImpl &Instance();
     bool RegisterInputer(std::shared_ptr<IInputer> inputer) override;
     void UnRegisterInputer() override;
     int32_t RegisterAuthFailureCountListener(const std::shared_ptr<AuthFailureCountListener> &listener) override;

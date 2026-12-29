@@ -26,13 +26,13 @@ using namespace OHOS::HDI::PinAuth::V4_0;
 class MockICollectorExecutorFuzzer : public ICollector {
 public:
     virtual ~MockICollectorExecutorFuzzer() = default;
-    int32_t GetExecutorInfo(ExecutorInfo& executorInfo) override
+    int32_t GetExecutorInfo(ExecutorInfo &executorInfo) override
     {
         return isTrueTest();
     }
 
-    int32_t OnRegisterFinish(const std::vector<uint64_t>& templateIdList,
-         const std::vector<uint8_t>& frameworkPublicKey, const std::vector<uint8_t>& extraInfo) override
+    int32_t OnRegisterFinish(const std::vector<uint64_t> &templateIdList,
+         const std::vector<uint8_t> &frameworkPublicKey, const std::vector<uint8_t> &extraInfo) override
     {
         return isTrueTest();
     }
@@ -42,19 +42,19 @@ public:
         return isTrueTest();
     }
 
-    int32_t SendMessage(uint64_t scheduleId, int32_t srcRole, const std::vector<uint8_t>& msg) override
+    int32_t SendMessage(uint64_t scheduleId, int32_t srcRole, const std::vector<uint8_t> &msg) override
     {
         return isTrueTest();
     }
 
-    int32_t SetData(uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t>& data,
+    int32_t SetData(uint64_t scheduleId, uint64_t authSubType, const std::vector<uint8_t> &data,
          int32_t resultCode) override
     {
         return isTrueTest();
     }
 
-    int32_t Collect(uint64_t scheduleId, const std::vector<uint8_t>& extraInfo,
-         const sptr<IExecutorCallback>& callbackObj) override
+    int32_t Collect(uint64_t scheduleId, const std::vector<uint8_t> &extraInfo,
+         const sptr<IExecutorCallback> &callbackObj) override
     {
         return isTrueTest();
     }
